@@ -4,6 +4,7 @@ import com.albedo.backend.product.dto.ProductoCreateRequest;
 import com.albedo.backend.product.dto.ProductoPatchRequest;
 import com.albedo.backend.product.dto.ProductoResponse;
 import com.albedo.backend.product.service.ProductoService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,6 +21,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/productos")
+@Tag(name = "Productos", description = "Catálogo: lectura pública; crear, editar y eliminar solo ADMIN")
 public class ProductoController {
 
     private final ProductoService service;

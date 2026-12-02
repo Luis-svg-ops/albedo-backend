@@ -47,6 +47,13 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
+		<!-- Swagger UI / OpenAPI (línea 3.x compatible con Spring Boot 4) -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>3.2.1</version>
+		</dependency>
+
 		<!-- JWT (JJWT 0.13.0): firma y validación de tokens -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
