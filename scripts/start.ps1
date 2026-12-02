@@ -71,7 +71,7 @@ try {
 
     $javaCommand = Get-Command java -ErrorAction SilentlyContinue
     if (-not $javaCommand) { throw 'Java 21 o superior es requisito; java no está en PATH.' }
-    $javaOutput = (& java -version 2>&1 | Out-String)
+    $javaOutput = (& cmd.exe /d /c "java -version 2>&1" | Out-String)
     if ($javaOutput -notmatch 'version "(?:1\.)?(\d+)') { throw 'No se pudo determinar la versión de Java.' }
     if ([int]$Matches[1] -lt 21) { throw 'El backend requiere Java 21 o superior.' }
 
