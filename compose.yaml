@@ -1,0 +1,23 @@
+name: ${COMPOSE_PROJECT_NAME:-albedo-duoc-portable}
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${ALBEDO_DB_NAME:-albedo_db}
+      POSTGRES_USER: ${ALBEDO_DB_USERNAME:?Define ALBEDO_DB_USERNAME en .env}
+      POSTGRES_PASSWORD: ${ALBEDO_DB_PASSWORD:?Define ALBEDO_DB_PASSWORD en .env}
+    ports:
+      - "${ALBEDO_DB_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  postgres_data:
