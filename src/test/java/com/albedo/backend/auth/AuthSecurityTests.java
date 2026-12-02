@@ -42,7 +42,7 @@ class AuthSecurityTests extends IsolatedPostgresTest {
 
     @Test
     void registroDevuelveTokenFuerzaRolClienteYGuardaHashBCrypt() throws Exception {
-        mockMvc.perform(post("/api/auth/register")
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registroJson("cliente@ejemplo.cl", "12.345.678-5", "Administrador")))
                 .andExpect(status().isCreated())
@@ -65,12 +65,12 @@ class AuthSecurityTests extends IsolatedPostgresTest {
         registrar("token@ejemplo.cl", "12.345.678-5");
         String token = login("token@ejemplo.cl");
 
-        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.correo").value("token@ejemplo.cl"));
-        mockMvc.perform(get("/api/auth/me"))
+        mockMvc.perform(get("/api/v1/auth/me"))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson("token@ejemplo.cl", PASSWORD_FIXTURE)))
                 .andExpect(header().doesNotExist("Set-Cookie"));
@@ -79,14 +79,14 @@ class AuthSecurityTests extends IsolatedPostgresTest {
     @Test
     void rechazaCredencialesIncorrectasYTokensAlterados() throws Exception {
         registrar("auth@ejemplo.cl", "12.345.678-5");
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson("auth@ejemplo.cl", "incorrecta-123")))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.codigo").value("credenciales_invalidas"));
 
         String alterado = login("auth@ejemplo.cl") + "x";
-        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + alterado))
+        mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + alterado))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -95,20 +95,20 @@ class AuthSecurityTests extends IsolatedPostgresTest {
         registrar("comprador@ejemplo.cl", "12.345.678-5");
         String bearer = "Bearer " + login("comprador@ejemplo.cl");
 
-        mockMvc.perform(get("/api/productos")).andExpect(status().isOk());
-        mockMvc.perform(post("/api/productos").header("Authorization", bearer)
+        mockMvc.perform(get("/api/v1/productos")).andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/productos").header("Authorization", bearer)
                         .contentType(MediaType.APPLICATION_JSON).content(productoJson()))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(patch("/api/productos/ausente").header("Authorization", bearer)
+        mockMvc.perform(patch("/api/v1/productos/ausente").header("Authorization", bearer)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"nombre\":\"Cambio\"}"))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(delete("/api/productos/ausente").header("Authorization", bearer))
+        mockMvc.perform(delete("/api/v1/productos/ausente").header("Authorization", bearer))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void sinTokenNoSePuedeModificarProductos() throws Exception {
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON).content(productoJson()))
                 .andExpect(status().isUnauthorized());
     }
@@ -116,13 +116,13 @@ class AuthSecurityTests extends IsolatedPostgresTest {
     @Test
     @WithMockUser(roles = "VENDEDOR")
     void vendedorNoPuedeMutarProductos() throws Exception {
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON).content(productoJson()))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(patch("/api/productos/ausente")
+        mockMvc.perform(patch("/api/v1/productos/ausente")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"nombre\":\"Cambio\"}"))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(delete("/api/productos/ausente"))
+        mockMvc.perform(delete("/api/v1/productos/ausente"))
                 .andExpect(status().isForbidden());
     }
 
@@ -134,25 +134,25 @@ class AuthSecurityTests extends IsolatedPostgresTest {
         usuarios.saveAndFlush(admin);
         String bearer = "Bearer " + login("admin@ejemplo.cl");
 
-        mockMvc.perform(post("/api/productos").header("Authorization", bearer)
+        mockMvc.perform(post("/api/v1/productos").header("Authorization", bearer)
                         .contentType(MediaType.APPLICATION_JSON).content(productoJson()))
                 .andExpect(status().isCreated());
-        mockMvc.perform(patch("/api/productos/auth-producto").header("Authorization", bearer)
+        mockMvc.perform(patch("/api/v1/productos/auth-producto").header("Authorization", bearer)
                         .contentType(MediaType.APPLICATION_JSON).content("{\"nombre\":\"Actualizado\"}"))
                 .andExpect(status().isOk());
-        mockMvc.perform(delete("/api/productos/auth-producto").header("Authorization", bearer))
+        mockMvc.perform(delete("/api/v1/productos/auth-producto").header("Authorization", bearer))
                 .andExpect(status().isNoContent());
     }
 
     private void registrar(String correo, String run) throws Exception {
-        mockMvc.perform(post("/api/auth/register")
+        mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(registroJson(correo, run, null)))
                 .andExpect(status().isCreated());
     }
 
     private String login(String correo) throws Exception {
-        String body = mockMvc.perform(post("/api/auth/login")
+        String body = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson(correo, PASSWORD_FIXTURE)))
                 .andExpect(status().isOk())

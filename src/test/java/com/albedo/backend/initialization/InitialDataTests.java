@@ -33,6 +33,7 @@ class InitialDataTests extends IsolatedPostgresTest {
     @Autowired AdminBootstrapService adminBootstrapService;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired Environment environment;
+    @Autowired com.albedo.backend.product.service.CategoriaService categoriaService;
 
     @Test
     void importaLos15ProductosRealesConSusAtributosYColoresOrdenados() {
@@ -40,7 +41,7 @@ class InitialDataTests extends IsolatedPostgresTest {
 
         Producto chaqueta = productos.findByIdPublico("chaqueta-cordillera").orElseThrow();
         assertEquals("Chaqueta Cordillera", chaqueta.getNombre());
-        assertEquals("Chaquetas", chaqueta.getCategoria());
+        assertEquals("Chaquetas", chaqueta.getCategoria().getNombre());
         assertEquals(0, new BigDecimal("59990").compareTo(chaqueta.getPrecio()));
         assertEquals(0, new BigDecimal("10").compareTo(chaqueta.getStock()));
         assertEquals("img/chaqueta-cordillera.png", chaqueta.getImagen());
@@ -82,7 +83,7 @@ class InitialDataTests extends IsolatedPostgresTest {
 
         Producto fueraDelCatalogoBase = productos.saveAndFlush(new Producto(
                 "producto-administrado", "Producto administrado", "Descripción de prueba",
-                new BigDecimal("1000"), "Chaquetas", "img/producto.png"));
+                new BigDecimal("1000"), categoriaService.obtenerOCrear("Chaquetas"), "img/producto.png"));
         assertNull(fueraDelCatalogoBase.getStock());
 
         assertEquals(0, productoSeedService.cargarProductosFaltantes());

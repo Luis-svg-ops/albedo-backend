@@ -3,9 +3,12 @@ package com.albedo.backend.product.entity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
@@ -49,9 +52,11 @@ public class Producto {
     @Column(nullable = false)
     private BigDecimal precio;
 
-    @NotBlank
-    @Column(nullable = false)
-    private String categoria;
+    // Muchos productos pertenecen a una categoría (FK categoria_id → categorias.id).
+    @NotNull
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private Categoria categoria;
 
     @NotBlank
     @Column(nullable = false, columnDefinition = "text")
@@ -86,7 +91,7 @@ public class Producto {
             String nombre,
             String descripcion,
             BigDecimal precio,
-            String categoria,
+            Categoria categoria,
             String imagen
     ) {
         this.idPublico = idPublico;
@@ -133,11 +138,11 @@ public class Producto {
         this.precio = precio;
     }
 
-    public String getCategoria() {
+    public Categoria getCategoria() {
         return categoria;
     }
 
-    public void setCategoria(String categoria) {
+    public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
     }
 

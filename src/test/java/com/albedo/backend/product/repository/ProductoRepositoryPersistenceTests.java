@@ -1,6 +1,7 @@
 package com.albedo.backend.product.repository;
 
 import com.albedo.backend.IsolatedPostgresTest;
+import com.albedo.backend.product.entity.Categoria;
 import com.albedo.backend.product.entity.Producto;
 import com.albedo.backend.product.entity.ProductoColor;
 import jakarta.persistence.EntityManager;
@@ -28,6 +29,9 @@ class ProductoRepositoryPersistenceTests extends IsolatedPostgresTest {
 
     @Autowired
     private EntityManager entityManager;
+
+    @Autowired
+    private CategoriaRepository categorias;
 
     @Test
     void creaYConsultaProductoPorIdentificadorPublico() {
@@ -107,13 +111,15 @@ class ProductoRepositoryPersistenceTests extends IsolatedPostgresTest {
         assertEquals(List.of("Oliva", "Amarillo", "Negro"), nombresColores(actualizado));
     }
 
-    private static Producto producto(String idPublico) {
+    private Producto producto(String idPublico) {
+        Categoria chaquetas = categorias.findByNombreIgnoreCase("Chaquetas")
+                .orElseGet(() -> categorias.save(new Categoria("Chaquetas")));
         return new Producto(
                 idPublico,
                 "Producto de persistencia",
                 "Descripción de prueba",
                 new BigDecimal("14990.00"),
-                "Chaquetas",
+                chaquetas,
                 "img/producto-prueba.png"
         );
     }

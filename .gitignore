@@ -36,3 +36,8 @@ build/
 .env
 .env.*
 !.env.example
+
+### Secretos locales ###
+.env
+.env.*
+!.env.example

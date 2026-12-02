@@ -7,6 +7,7 @@ import com.albedo.backend.product.dto.ProductoResponse;
 import com.albedo.backend.product.entity.Producto;
 import com.albedo.backend.product.entity.ProductoColor;
 import com.albedo.backend.product.exception.ProductoInvalidoException;
+import com.albedo.backend.product.service.CategoriaService;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -14,6 +15,12 @@ import java.util.List;
 
 @Component
 public class ProductoMapper {
+
+    private final CategoriaService categorias;
+
+    public ProductoMapper(CategoriaService categorias) {
+        this.categorias = categorias;
+    }
 
     public Producto toEntity(ProductoCreateRequest request) {
         if (request == null) {
@@ -33,7 +40,7 @@ public class ProductoMapper {
                 textoObligatorio(request.getNombre(), "nombre"),
                 textoNoNulo(request.getDescripcion(), "descripcion"),
                 precio,
-                textoObligatorio(request.getCategoria(), "categoria"),
+                categorias.obtenerOCrear(textoObligatorio(request.getCategoria(), "categoria")),
                 textoObligatorio(request.getImagen(), "imagen")
         );
         producto.setColores(mapColors(request.getColores()));
@@ -59,7 +66,7 @@ public class ProductoMapper {
             producto.setPrecio(validarImporte(patch.getPrecio(), "precio", true));
         }
         if (patch.categoriaPresente()) {
-            producto.setCategoria(textoObligatorio(patch.getCategoria(), "categoria"));
+            producto.setCategoria(categorias.obtenerOCrear(textoObligatorio(patch.getCategoria(), "categoria")));
         }
         if (patch.imagenPresente()) {
             producto.setImagen(textoObligatorio(patch.getImagen(), "imagen"));
@@ -96,7 +103,7 @@ public class ProductoMapper {
                 producto.getNombre(),
                 producto.getDescripcion(),
                 producto.getPrecio(),
-                producto.getCategoria(),
+                producto.getCategoria().getNombre(),
                 producto.getImagen(),
                 colores,
                 producto.getCodigo(),

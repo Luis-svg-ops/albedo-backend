@@ -39,26 +39,26 @@ class ProductoControllerTests extends IsolatedPostgresTest {
         String id = "api-producto-controller";
         String request = productoJson(id);
 
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(request))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", endsWith("/api/productos/" + id)))
+                .andExpect(header().string("Location", endsWith("/api/v1/productos/" + id)))
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.idPublico").doesNotExist())
                 .andExpect(jsonPath("$.stockCritico").doesNotExist());
 
-        mockMvc.perform(get("/api/productos/{id}", id).accept(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get("/api/v1/productos/{id}", id).accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.colores[0].nombre").value("Negro"));
 
-        mockMvc.perform(get("/api/productos").accept(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get("/api/v1/productos").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id", hasItem(id)));
 
-        mockMvc.perform(patch("/api/productos/{id}", id)
+        mockMvc.perform(patch("/api/v1/productos/{id}", id)
                         
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nombre\":\"Nombre actualizado\"}"))
@@ -66,7 +66,7 @@ class ProductoControllerTests extends IsolatedPostgresTest {
                 .andExpect(jsonPath("$.nombre").value("Nombre actualizado"))
                 .andExpect(jsonPath("$.precio").value(12500.50));
 
-        mockMvc.perform(delete("/api/productos/{id}", id))
+        mockMvc.perform(delete("/api/v1/productos/{id}", id))
                 .andExpect(status().isNoContent())
                 .andExpect(content -> org.junit.jupiter.api.Assertions.assertEquals(
                         0, content.getResponse().getContentAsByteArray().length));
@@ -76,44 +76,44 @@ class ProductoControllerTests extends IsolatedPostgresTest {
     void traduceValidacionesDuplicadosYRecursosInexistentes() throws Exception {
         String id = "api-producto-duplicado";
         String request = productoJson(id);
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON).content(request))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("producto_duplicado"));
 
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(productoJson("api-precio-invalido", "-1")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("producto_invalido"));
 
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON).content("{"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("cuerpo_invalido"));
 
-        mockMvc.perform(get("/api/productos/{id}", "producto-no-existe"))
+        mockMvc.perform(get("/api/v1/productos/{id}", "producto-no-existe"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("producto_no_encontrado"));
 
-        mockMvc.perform(delete("/api/productos/{id}", "producto-no-existe"))
+        mockMvc.perform(delete("/api/v1/productos/{id}", "producto-no-existe"))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     @WithAnonymousUser
     void permiteLecturaPublicaDelCatalogo() throws Exception {
-        mockMvc.perform(get("/api/productos").accept(MediaType.APPLICATION_JSON))
+        mockMvc.perform(get("/api/v1/productos").accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk());
     }
 
     @Test
     void exigeCsrfEnSolicitudesQueModificanDatos() throws Exception {
-        mockMvc.perform(post("/api/productos")
+        mockMvc.perform(post("/api/v1/productos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(productoJson("api-csrf")))
                 .andExpect(status().isForbidden());

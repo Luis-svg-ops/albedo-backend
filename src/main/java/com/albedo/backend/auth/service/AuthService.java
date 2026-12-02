@@ -65,6 +65,13 @@ public class AuthService {
 
     @Transactional
     public Usuario registrarCliente(RegistroRequest request) {
+        // Todo registro público queda como cliente; otros roles solo los asigna un administrador.
+        return crearUsuario(request, Rol.CLIENTE);
+    }
+
+    /** Crea un usuario con el rol indicado. Lo usan el registro público (CLIENTE) y el administrador. */
+    @Transactional
+    public Usuario crearUsuario(RegistroRequest request, String nombreRol) {
         String correo = request.correo().trim().toLowerCase(Locale.ROOT);
         String run = request.run().trim().toUpperCase(Locale.ROOT);
         if (usuarios.existsByCorreoIgnoreCase(correo) || usuarios.existsByRunIgnoreCase(run)) {
@@ -80,9 +87,8 @@ public class AuthService {
         usuario.setTipoDomicilio(request.tipoDomicilio());
         usuario.setNumeroUnidad(request.numeroUnidad());
         usuario.setCodigoPostal(request.codigoPostal());
-        // Todo registro público queda como cliente; otros roles solo los asigna un administrador.
-        usuario.getRoles().add(roles.findByNombre(Rol.CLIENTE)
-                .orElseThrow(() -> new IllegalStateException("No existe el rol " + Rol.CLIENTE + " en la base de datos.")));
+        usuario.getRoles().add(roles.findByNombre(nombreRol)
+                .orElseThrow(() -> new IllegalStateException("No existe el rol " + nombreRol + " en la base de datos.")));
         return usuarios.saveAndFlush(usuario);
     }
 }
