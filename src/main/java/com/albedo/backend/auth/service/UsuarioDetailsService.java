@@ -1,5 +1,6 @@
 package com.albedo.backend.auth.service;
 
+import com.albedo.backend.user.entity.Rol;
 import com.albedo.backend.user.repository.UsuarioRepository;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,7 +21,8 @@ public class UsuarioDetailsService implements UserDetailsService {
         return usuarios.findByCorreoIgnoreCase(correo.trim())
                 .map(usuario -> User.withUsername(usuario.getCorreo())
                         .password(usuario.getPasswordHash())
-                        .roles(usuario.getRol().name())
+                        // Los nombres ya traen el prefijo ROLE_, por eso se usan como authorities.
+                        .authorities(usuario.getRoles().stream().map(Rol::getNombre).toArray(String[]::new))
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("Credenciales inválidas."));
     }

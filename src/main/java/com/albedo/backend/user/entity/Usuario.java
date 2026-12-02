@@ -2,15 +2,19 @@ package com.albedo.backend.user.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "usuarios", uniqueConstraints = {
@@ -38,9 +42,16 @@ public class Usuario {
     @Column(name = "password_hash", nullable = false, length = 512)
     private String passwordHash;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "tipo_usuario", nullable = false, length = 20)
-    private RolUsuario rol = RolUsuario.CLIENTE;
+    // Relación N:M con la tabla "roles" a través de la tabla intermedia "usuario_roles".
+    // EAGER: Spring Security necesita los roles apenas carga al usuario (login o validación del token).
+    // Set: evita que un usuario tenga el mismo rol repetido.
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "usuario_roles",
+            joinColumns = @JoinColumn(name = "usuario_id"),
+            inverseJoinColumns = @JoinColumn(name = "rol_id")
+    )
+    private Set<Rol> roles = new HashSet<>();
 
     private LocalDate fechaNacimiento;
 
@@ -74,7 +85,6 @@ public class Usuario {
         this.apellidos = apellidos;
         this.correo = correo;
         this.passwordHash = passwordHash;
-        this.rol = RolUsuario.CLIENTE;
     }
 
     public Long getId() { return id; }
@@ -83,7 +93,7 @@ public class Usuario {
     public String getApellidos() { return apellidos; }
     public String getCorreo() { return correo; }
     public String getPasswordHash() { return passwordHash; }
-    public RolUsuario getRol() { return rol; }
+    public Set<Rol> getRoles() { return roles; }
     public LocalDate getFechaNacimiento() { return fechaNacimiento; }
     public String getRegion() { return region; }
     public String getComuna() { return comuna; }
@@ -93,7 +103,16 @@ public class Usuario {
     public String getNumeroUnidad() { return numeroUnidad; }
     public String getCodigoPostal() { return codigoPostal; }
 
-    public void setRol(RolUsuario rol) { this.rol = rol; }
+    public boolean tieneRol(String nombreRol) {
+        return roles.stream().anyMatch(rol -> rol.getNombre().equals(nombreRol));
+    }
+
+    /** Etiqueta del rol principal que usa el frontend: Administrador > Vendedor > Cliente. */
+    public String getTipoUsuario() {
+        if (tieneRol(Rol.ADMIN)) return "Administrador";
+        if (tieneRol(Rol.VENDEDOR)) return "Vendedor";
+        return "Cliente";
+    }
     public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
     public void setRegion(String region) { this.region = region; }
     public void setComuna(String comuna) { this.comuna = comuna; }

@@ -21,7 +21,7 @@ public record UsuarioResponse(
 ) {
     public static UsuarioResponse from(Usuario usuario) {
         return new UsuarioResponse(usuario.getRun(), usuario.getNombre(), usuario.getApellidos(),
-                usuario.getCorreo(), usuario.getRol().getEtiqueta(), usuario.getFechaNacimiento(),
+                usuario.getCorreo(), usuario.getTipoUsuario(), usuario.getFechaNacimiento(),
                 usuario.getRegion(), usuario.getComuna(), usuario.getCalle(),
                 usuario.getNumeroDomicilio(), usuario.getTipoDomicilio(),
                 usuario.getNumeroUnidad(), usuario.getCodigoPostal());

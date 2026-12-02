@@ -1,7 +1,8 @@
 package com.albedo.backend.initialization;
 
-import com.albedo.backend.user.entity.RolUsuario;
+import com.albedo.backend.user.entity.Rol;
 import com.albedo.backend.user.entity.Usuario;
+import com.albedo.backend.user.repository.RolRepository;
 import com.albedo.backend.user.repository.UsuarioRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -12,10 +13,12 @@ import java.util.Locale;
 @Service
 public class AdminBootstrapService {
     private final UsuarioRepository usuarios;
+    private final RolRepository roles;
     private final PasswordEncoder passwordEncoder;
 
-    public AdminBootstrapService(UsuarioRepository usuarios, PasswordEncoder passwordEncoder) {
+    public AdminBootstrapService(UsuarioRepository usuarios, RolRepository roles, PasswordEncoder passwordEncoder) {
         this.usuarios = usuarios;
+        this.roles = roles;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -42,7 +45,8 @@ public class AdminBootstrapService {
 
         Usuario admin = new Usuario(runNormalizado, nombre.trim(), apellidos.trim(), correoNormalizado,
                 passwordEncoder.encode(password));
-        admin.setRol(RolUsuario.ADMINISTRADOR);
+        admin.getRoles().add(roles.findByNombre(Rol.ADMIN)
+                .orElseThrow(() -> new IllegalStateException("No existe el rol " + Rol.ADMIN + " en la base de datos.")));
         usuarios.saveAndFlush(admin);
         return true;
     }

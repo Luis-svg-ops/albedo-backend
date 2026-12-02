@@ -3,7 +3,7 @@ package com.albedo.backend.initialization;
 import com.albedo.backend.IsolatedPostgresTest;
 import com.albedo.backend.product.entity.Producto;
 import com.albedo.backend.product.repository.ProductoRepository;
-import com.albedo.backend.user.entity.RolUsuario;
+import com.albedo.backend.user.entity.Rol;
 import com.albedo.backend.user.entity.Usuario;
 import com.albedo.backend.user.repository.UsuarioRepository;
 import org.junit.jupiter.api.Test;
@@ -106,7 +106,7 @@ class InitialDataTests extends IsolatedPostgresTest {
         assertTrue(adminBootstrapService.crearSiNoExiste(
                 "bootstrap-admin@albedo.test", "12.345.678-5", "Admin", "Inicial", password));
         Usuario admin = usuarios.findByCorreoIgnoreCase("bootstrap-admin@albedo.test").orElseThrow();
-        assertEquals(RolUsuario.ADMINISTRADOR, admin.getRol());
+        assertTrue(admin.tieneRol(Rol.ADMIN));
         assertNotEquals(password, admin.getPasswordHash());
         assertTrue(passwordEncoder.matches(password, admin.getPasswordHash()));
     }
@@ -121,7 +121,7 @@ class InitialDataTests extends IsolatedPostgresTest {
                 "EXISTENTE@ALBEDO.TEST", "99.999.999-9", "Otro", "Nombre", "password-nueva"));
 
         Usuario conservado = usuarios.findById(cliente.getId()).orElseThrow();
-        assertEquals(RolUsuario.CLIENTE, conservado.getRol());
+        assertFalse(conservado.tieneRol(Rol.ADMIN));
         assertEquals("Cliente", conservado.getNombre());
         assertEquals(passwordHash, conservado.getPasswordHash());
     }

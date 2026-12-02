@@ -15,7 +15,8 @@ $requiredEnvironment = @(
     'COMPOSE_PROJECT_NAME', 'ALBEDO_DB_NAME', 'ALBEDO_DB_USERNAME', 'ALBEDO_DB_PASSWORD',
     'ALBEDO_DB_HOST', 'ALBEDO_DB_PORT', 'ALBEDO_SERVER_PORT', 'ALBEDO_INIT_PRODUCTS_ENABLED',
     'ALBEDO_INIT_ADMIN_ENABLED', 'ALBEDO_INIT_ADMIN_EMAIL', 'ALBEDO_INIT_ADMIN_RUN',
-    'ALBEDO_INIT_ADMIN_NOMBRE', 'ALBEDO_INIT_ADMIN_APELLIDOS', 'ALBEDO_INIT_ADMIN_PASSWORD'
+    'ALBEDO_INIT_ADMIN_NOMBRE', 'ALBEDO_INIT_ADMIN_APELLIDOS', 'ALBEDO_INIT_ADMIN_PASSWORD',
+    'ALBEDO_JWT_SECRET', 'ALBEDO_JWT_EXPIRATION_MS', 'ALBEDO_CORS_ALLOWED_ORIGINS'
 )
 $previousEnvironment = @{}
 
@@ -77,6 +78,11 @@ try {
     if ([string]::IsNullOrWhiteSpace($env:ALBEDO_DB_PASSWORD) -or
         $env:ALBEDO_DB_PASSWORD -eq 'replace-with-a-long-random-local-value') {
         throw 'Define ALBEDO_DB_PASSWORD con un valor local aleatorio en .env.'
+    }
+    if ([string]::IsNullOrWhiteSpace($env:ALBEDO_JWT_SECRET) -or
+        $env:ALBEDO_JWT_SECRET.Length -lt 32 -or
+        $env:ALBEDO_JWT_SECRET -eq 'replace-with-a-random-secret-of-at-least-32-chars') {
+        throw 'Define ALBEDO_JWT_SECRET en .env con un valor aleatorio de al menos 32 caracteres.'
     }
     if ($Database -eq 'docker' -and [string]::IsNullOrWhiteSpace($env:ALBEDO_DB_USERNAME)) {
         throw 'Define ALBEDO_DB_USERNAME en .env para PostgreSQL Docker.'
